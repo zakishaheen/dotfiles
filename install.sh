@@ -1,22 +1,52 @@
 #!/bin/bash
+# Links every dotfile in this repo into your home folder.
+# Anything already there moves to ~/dotfiles_old/<timestamp> first.
+set -euo pipefail
 
-dir=~/dotfiles
-olddir=~/dotfiles_old
-files="bashrc slate vimrc zshrc shell/"
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+backup="$HOME/dotfiles_old/$(date +%Y%m%d-%H%M%S)"
 
-echo "Creating $olddir for backup of any existing dotfiles in ~"
-mkdir -p $olddir
-echo "...done"
+# "file in repo:path under home"
+links=(
+  "zshrc:.zshrc"
+  "zprofile:.zprofile"
+  "vimrc:.vimrc"
+  "tmux.conf:.tmux.conf"
+  "gitconfig:.gitconfig"
+  "config/git/ignore:.config/git/ignore"
+  "config/ccstatusline/settings.json:.config/ccstatusline/settings.json"
+)
 
+for entry in "${links[@]}"; do
+  src="$dir/${entry%%:*}"
+  dest="$HOME/${entry##*:}"
 
-echo "Changing to dotfiles directory"
-cd $dir
-echo "...done"
+  if [ ! -e "$src" ]; then
+    echo "Missing in repo: $src" >&2
+    exit 1
+  fi
 
+  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
+    echo "Already linked: $dest"
+    continue
+  fi
 
-for file in $files; do
-    echo "Moving $file dotfile from ~ to $olddir"
-    mv ~/.$file ~/dotfiles_old/
-    echo "Creating symlink for $file in ~"
-    ln -s $dir/$file ~/.$file
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    mkdir -p "$backup/$(dirname "${entry##*:}")"
+    mv "$dest" "$backup/${entry##*:}"
+    echo "Backed up:      $dest"
+  fi
+
+  mkdir -p "$(dirname "$dest")"
+  ln -s "$src" "$dest"
+  echo "Linked:         $dest"
 done
+
+if [ ! -f "$HOME/.zsh_secrets" ]; then
+  cat > "$HOME/.zsh_secrets" <<'SECRETS'
+# Local only. Never commit this file.
+# Put API keys, tokens and machine-specific aliases here.
+SECRETS
+  chmod 600 "$HOME/.zsh_secrets"
+  echo "Created:        $HOME/.zsh_secrets (add your keys here)"
+fi

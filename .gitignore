@@ -1,2 +1,8 @@
 .DS_Store
 .vagrant
+
+# Secrets stay on each machine
+.zsh_secrets
+zsh_secrets
+*.local
+.env*
