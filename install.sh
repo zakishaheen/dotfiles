@@ -15,6 +15,11 @@ links=(
   "gitconfig:.gitconfig"
   "config/git/ignore:.config/git/ignore"
   "config/ccstatusline/settings.json:.config/ccstatusline/settings.json"
+  "claude/settings.json:.claude/settings.json"
+  "vscode/settings.json:Library/Application Support/Code/User/settings.json"
+  "vscode/keybindings.json:Library/Application Support/Code/User/keybindings.json"
+  "cursor/settings.json:Library/Application Support/Cursor/User/settings.json"
+  "cursor/keybindings.json:Library/Application Support/Cursor/User/keybindings.json"
 )
 
 for entry in "${links[@]}"; do
@@ -50,3 +55,7 @@ SECRETS
   chmod 600 "$HOME/.zsh_secrets"
   echo "Created:        $HOME/.zsh_secrets (add your keys here)"
 fi
+
+echo
+echo "Next: install your packages with"
+echo "  brew bundle --file \"$dir/Brewfile\""

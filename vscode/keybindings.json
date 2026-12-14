@@ -1,0 +1,12 @@
+[
+    {
+        "key": "button4",
+        "command": "workbench.action.navigateBack",
+        "when": "editorTextFocus"
+    },
+    {
+        "key": "button5",
+        "command": "workbench.action.navigateForward",
+        "when": "editorTextFocus"
+    }
+]
